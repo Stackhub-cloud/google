@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "type": "gateway",
+  "image": {"name": "caddy:2"},
+  "command": ["/bin/sh"],
+  "args": ["-ec", "printf '%s\\n' '{' '  admin off' '}' | exec caddy run --config /dev/stdin --adapter caddyfile"],
+  "endpoints": [],
+  "mode": "relative",
+  "health": {"disabled": true}
+}

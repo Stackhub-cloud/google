@@ -1,0 +1,77 @@
+{
+	admin off
+}
+
+(stackhub) {
+	reverse_proxy https://{$GOOGLE_AUTHORIZATION_STACKHUB_HOST} {
+		header_up Host {upstream_hostport}
+		header_up -Cookie
+		header_up -Origin
+		header_up -Referer
+		header_up -X-Forwarded-Host
+		header_down -Set-Cookie
+		header_down -Location
+		header_down Cache-Control no-store
+		@redirect status 3xx
+		handle_response @redirect {
+			respond "Unexpected authorization service redirect" 502
+		}
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 12s
+		}
+	}
+}
+
+:8787 {
+	@start {
+		method GET
+		path / /google
+	}
+	@attempt {
+		method POST
+		path /attempts /google/attempts
+		header Content-Type application/json*
+	}
+	@status {
+		method GET
+		path_regexp attempt ^/(?:google/)?attempts/([A-Za-z0-9_-]{43})$
+	}
+	@token {
+		method POST
+		path /token /google/token
+		header Content-Type application/x-www-form-urlencoded*
+	}
+	@health {
+		method GET
+		path /health /google/health
+	}
+
+	route {
+		header Cache-Control no-store
+		header Referrer-Policy no-referrer
+		header X-Content-Type-Options nosniff
+		redir @start /api/google/linking/auth-url?via=stack 303
+		respond @health 204
+
+		handle @attempt {
+			request_body {
+				max_size 20KiB
+			}
+			rewrite * /api/inbox/gmail/v1/google/attempts?
+			import stackhub
+		}
+		handle @status {
+			rewrite * /api/inbox/gmail/v1/google/attempts/{re.attempt.1}?
+			import stackhub
+		}
+		handle @token {
+			request_body {
+				max_size 16KiB
+			}
+			rewrite * /api/inbox/gmail/v1/google/token?
+			import stackhub
+		}
+		respond 404
+	}
+}
