@@ -49,4 +49,5 @@ sh tests/smoke.sh
 
 Regenerate the mountable manifests with `python3 prepare.py` after editing the
 Caddyfile. The smoke test uses disposable Docker containers, with no live OAuth
-credentials and no published ports.
+credentials and no published ports. The Inbox preview workflow builds the
+`Dockerfile` for AMD64 and ARM64 to publish a preconfigured image.
