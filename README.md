@@ -7,7 +7,7 @@ credential storage, and refresh; Inbox still owns the mailbox and its session.
 ## Mount contract
 
 This stack is designed to be mounted, not exposed as a standalone deployment.
-The root gateway publishes no ports. From the directory containing a local
+The root gateway is runnable so Stack can link it as a component. From the directory containing a local
 Inbox block stack named `inbox` and this checkout:
 
 ```sh
@@ -47,6 +47,6 @@ python3 prepare.py --check
 sh tests/smoke.sh
 ```
 
-Regenerate the deployable `.block` with `python3 prepare.py` after editing the
+Regenerate the mountable manifests with `python3 prepare.py` after editing the
 Caddyfile. The smoke test uses disposable Docker containers, with no live OAuth
 credentials and no published ports.

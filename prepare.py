@@ -45,12 +45,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check the committed block is current")
     args = parser.parse_args()
-    generated = json.dumps(manifest(), indent=2) + "\n"
-    if args.check:
-        if not (ROOT / ".block").exists() or (ROOT / ".block").read_text() != generated:
-            parser.error(".block is out of date; run python3 prepare.py")
-    else:
-        (ROOT / ".block").write_text(generated)
+    block = manifest()
+    for filename, spec in ((".block", block), (".stack", {**block, "type": "gateway"})):
+        path = ROOT / filename
+        generated = json.dumps(spec, indent=2) + "\n"
+        if args.check:
+            if not path.exists() or path.read_text() != generated:
+                parser.error(f"{filename} is out of date; run python3 prepare.py")
+        else:
+            path.write_text(generated)
 
 
 if __name__ == "__main__":
