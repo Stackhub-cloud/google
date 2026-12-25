@@ -1,5 +1,10 @@
 # Google Authorization
 
+The component serves Inbox by default. Set
+`GOOGLE_AUTHORIZATION_PRODUCT=damail` when mounting it under DaMail.
+DaMail uses a separate StackHub grant store and private token route, while
+both applications use the same public Gmail consent callback.
+
 A mountable Microstacks component for Inbox's Gmail authorization. It runs on
 the stock Caddy image. StackHub and WorkOS still handle Google consent,
 credential storage, and refresh; Inbox still owns the mailbox and its session.

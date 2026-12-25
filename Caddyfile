@@ -24,9 +24,18 @@
 }
 
 :8787 {
+	map {$GOOGLE_AUTHORIZATION_PRODUCT:inbox} {gmail_product} {gmail_entry} {
+		damail damail /api/oauth/google/start
+		default inbox /api/google/linking/auth-url
+	}
 	@start {
 		method GET
 		path / /google
+	}
+	@start_with_query {
+		method GET
+		path / /google
+		expression `{http.request.uri.query} != ""`
 	}
 	@attempt {
 		method POST
@@ -51,25 +60,26 @@
 		header Cache-Control no-store
 		header Referrer-Policy no-referrer
 		header X-Content-Type-Options nosniff
-		redir @start /api/google/linking/auth-url?via=stack 303
+		redir @start_with_query {gmail_entry}?via=stack&{http.request.uri.query} 303
+		redir @start {gmail_entry}?via=stack 303
 		respond @health 204
 
 		handle @attempt {
 			request_body {
 				max_size 20KiB
 			}
-			rewrite * /api/inbox/gmail/v1/google/attempts?
+			rewrite * /api/{gmail_product}/gmail/v1/google/attempts?
 			import stackhub
 		}
 		handle @status {
-			rewrite * /api/inbox/gmail/v1/google/attempts/{re.attempt.1}?
+			rewrite * /api/{gmail_product}/gmail/v1/google/attempts/{re.attempt.1}?
 			import stackhub
 		}
 		handle @token {
 			request_body {
 				max_size 16KiB
 			}
-			rewrite * /api/inbox/gmail/v1/google/token?
+			rewrite * /api/{gmail_product}/gmail/v1/google/token?
 			import stackhub
 		}
 		respond 404
