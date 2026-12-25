@@ -16,7 +16,7 @@ stack mount ./google-authorization inbox/google
 
 | Method | Path | Caller |
 | --- | --- | --- |
-| GET | `/google` | Browser: start linking through Inbox's signed-state adapter |
+| GET | `/google` | Browser: show the Gmail connection page and link to Inbox's signed-state adapter |
 | POST | `/google/token` | Inbox server: exchange a code or refresh a mailbox handle |
 | POST | `/google/attempts` | Optional private relay for creating a StackHub attempt |
 | GET | `/google/attempts/:id` | Optional private relay for reading an attempt's status |
@@ -24,8 +24,8 @@ stack mount ./google-authorization inbox/google
 
 The component accepts both relative and absolute Stack mounts. Expose only
 `GET /google` to the browser; configure the remaining routes on the private
-mount. The browser route redirects to Inbox on the same origin so Inbox can
-mint its signed state and keep its callback ownership checks.
+mount. The **Continue to Google** link opens Inbox's signed-state handler on
+the same origin so Inbox can keep its existing callback ownership checks.
 
 Set `INBOX_GMAIL_TOKEN_URL=http://127.0.0.1/google/token` in Inbox once the private
 mount is available on port 80. Include the actual port if the mount uses another
