@@ -59,9 +59,8 @@ $fixture" caddy:2 -ec '
 		printf "%s\n" "$response" | grep -m 1 -Fx "$4" ||
 			{ printf "%s\n" "$response"; cat /tmp/caddy.log; exit 1; }
 	}
-	check GET /google "" "HTTP/1.1 200 OK"
-	check GET /google "" "<a class=\"primary\" href=\"/api/google/linking/auth-url?via=stack\">Continue to Google</a>"
-	check GET / "" "HTTP/1.1 200 OK"
+	check GET /google "" "Location: /api/google/linking/auth-url?via=stack"
+	check GET / "" "Location: /api/google/linking/auth-url?via=stack"
 	check GET /google/token "" "HTTP/1.1 404 Not Found"
 	check POST /google/token application/json "HTTP/1.1 404 Not Found"
 	check POST /google/token?leak=1 application/x-www-form-urlencoded TOKEN_OK

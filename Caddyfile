@@ -51,21 +51,7 @@
 		header Cache-Control no-store
 		header Referrer-Policy no-referrer
 		header X-Content-Type-Options nosniff
-		header @start Content-Type "text/html; charset=utf-8"
-		header @start Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
-		respond @start <<HTML
-			<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect Gmail</title>
-			<style>
-			*{box-sizing:border-box}html{color-scheme:light}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f6f5;color:#182320;font:16px/1.5 system-ui,sans-serif}
-			main{width:min(100%,420px);padding:32px;border:1px solid #d7e0dc;background:#fff;border-radius:8px;box-shadow:0 12px 32px #1028200b}h1{margin:10px 0 8px;font-size:26px;line-height:1.22}p{margin:0 0 24px;color:#4d635b}.brand{color:#15534b;font-weight:700;font-size:14px;margin:0}
-			a{min-height:44px;width:100%;display:grid;place-items:center;padding:10px 14px;border-radius:6px;font-weight:650;text-decoration:none;text-align:center}.primary{background:#15534b;color:#fff}.primary:hover{background:#103f39}.back{margin-top:10px;border:1px solid #d7e0dc;color:#24453d}.back:hover{background:#f4f6f5}a:focus-visible{outline:3px solid #327e71;outline-offset:3px}
-			@media(max-width:480px){body{padding:16px}main{padding:24px}}
-			</style><main><div class="brand">Inbox</div><h1>Connect Gmail</h1>
-			<p>Choose a Google account and review the mailbox permissions on Google.</p>
-			<a class="primary" href="/api/google/linking/auth-url?via=stack">Continue to Google</a>
-			<a class="back" href="/">Back to Inbox</a>
-			</main></html>
-			HTML
+		redir @start /api/google/linking/auth-url?via=stack 303
 		respond @health 204
 
 		handle @attempt {
