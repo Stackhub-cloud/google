@@ -28,6 +28,12 @@
 		damail damail /api/oauth/google/start
 		default inbox /api/google/linking/auth-url
 	}
+	map "{$GOOGLE_AUTHORIZATION_PROFILE:legacy}:{$GOOGLE_AUTHORIZATION_PRODUCT:inbox}" {gmail_api} {
+		~^gmail-api: /api/mail/gmail-api
+		~^gmail-imap: /api/mail/gmail-imap
+		legacy:damail /api/damail/gmail
+		default /api/inbox/gmail
+	}
 	@start {
 		method GET
 		path / /google
@@ -68,18 +74,18 @@
 			request_body {
 				max_size 20KiB
 			}
-			rewrite * /api/{gmail_product}/gmail/v1/google/attempts?
+			rewrite * {gmail_api}/v1/google/attempts?
 			import stackhub
 		}
 		handle @status {
-			rewrite * /api/{gmail_product}/gmail/v1/google/attempts/{re.attempt.1}?
+			rewrite * {gmail_api}/v1/google/attempts/{re.attempt.1}?
 			import stackhub
 		}
 		handle @token {
 			request_body {
 				max_size 16KiB
 			}
-			rewrite * /api/{gmail_product}/gmail/v1/google/token?
+			rewrite * {gmail_api}/v1/google/token?
 			import stackhub
 		}
 		respond 404

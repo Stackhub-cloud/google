@@ -3,9 +3,15 @@ set -eu
 cd "$(dirname "$0")/.."
 python3 prepare.py --check
 product=${1:-inbox}
+profile=${2:-legacy}
 case "$product" in
 	inbox) entry=/api/google/linking/auth-url ;;
 	damail) entry=/api/oauth/google/start ;;
+	*) exit 2 ;;
+esac
+case "$profile" in
+	legacy) upstream="/api/$product/gmail" ;;
+	gmail-api|gmail-imap) upstream="/api/mail/$profile" ;;
 	*) exit 2 ;;
 esac
 
@@ -35,10 +41,10 @@ fixture='
 		respond 404
 	}
 }'
-fixture=$(printf '%s\n' "$fixture" | sed "s@/api/inbox/gmail@/api/$product/gmail@g")
+fixture=$(printf '%s\n' "$fixture" | sed "s@/api/inbox/gmail@$upstream@g")
 config=$(sed 's@https://{\$GOOGLE_AUTHORIZATION_STACKHUB_HOST}@http://127.0.0.1:18787@' Caddyfile)
 
-cid=$(docker create --entrypoint /bin/sh -e "GOOGLE_AUTHORIZATION_PRODUCT=$product" -e "ENTRY=$entry" -e "CONFIG=$config
+cid=$(docker create --entrypoint /bin/sh -e "GOOGLE_AUTHORIZATION_PRODUCT=$product" -e "GOOGLE_AUTHORIZATION_PROFILE=$profile" -e "ENTRY=$entry" -e "CONFIG=$config
 $fixture" caddy:2 -ec '
 	printf "%s\n" "$CONFIG" >/tmp/GoogleAuthorization.Caddyfile
 	caddy run --config /tmp/GoogleAuthorization.Caddyfile --adapter caddyfile >/tmp/caddy.log 2>&1 &
